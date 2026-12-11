@@ -210,7 +210,7 @@ server.registerTool(
   {
     title: "Resolve LinkedIn URL",
     description:
-      "Resolve a company domain or name, or a list of domains, to the LinkedIn company URL. Returns one flat, Clay-ready JSON row per company with the LinkedIn URL and slug, a confidence of high, medium, or low, the resolution method, and Facebook, Instagram, X, and YouTube links. The URL is read from public search results; no request is ever sent to LinkedIn. Firmographics (employee count, industry, headquarters, follower count, description) are read from search result snippets only when includeFirmographics is true; with it off, or when no snippet states them, those fields are null. Successful resolutions are cached for 7 days unless skipCache is true. Use it when you have a domain or a name and need the LinkedIn company page; it does not find people. Provide company_domain, company_name, or domains. A run that does not succeed is returned as an error with its run ID. Read-only; requires an APIFY_TOKEN and consumes Apify credits per call.",
+      "Resolve a company domain or name, or a list of domains, to the LinkedIn company URL. Returns one flat, Clay-ready JSON row per company with the LinkedIn URL and slug, a confidence of high, medium, or low, the resolution method, and Facebook, Instagram, X, and YouTube links. The URL is read from public search results; no request is ever sent to LinkedIn. Firmographics (employee count, industry, headquarters, follower count, description) are read from search result snippets only when includeFirmographics is true; with it off, or when no snippet states them, those fields are null. Successful resolutions are cached for 7 days unless skipCache is true. With trackUrlChanges true, each row also returns previous_linkedin_company_url and url_changed against the last tracked run, for scheduled checks. Use it when you have a domain or a name and need the LinkedIn company page; it does not find people. Provide company_domain, company_name, or domains. A run that does not succeed is returned as an error with its run ID. Read-only; requires an APIFY_TOKEN and consumes Apify credits per call.",
     annotations: {
       title: "Resolve LinkedIn URL",
       readOnlyHint: false,
@@ -251,9 +251,23 @@ server.registerTool(
         .describe(
           "When false, the default, a successful resolution is cached for 7 days and reused. Set true to force a fresh resolution. Accepts true or false, or the strings \"true\" and \"false\". Default: false.",
         ),
+      includeSocialUrls: flag
+        .optional()
+        .describe("When true, one extra search per row looks up the Facebook, Instagram, X, and YouTube URLs. When false, the default, the four social URL fields are null."),
+      minConfidenceScore: z
+        .string()
+        .optional()
+        .describe("A LinkedIn page is returned only when its match score is at least this value, 0 to 100, sent as a string. Default: \"70\"."),
+      trackUrlChanges: flag
+        .optional()
+        .describe("When true, each domain's URL is saved in a named key-value store in the caller's Apify account and compared on the next run: previous_linkedin_company_url and url_changed are filled. The first tracked run for a domain returns url_changed null. Default: false."),
+      changeHistoryStoreName: z
+        .string()
+        .optional()
+        .describe("Only read with trackUrlChanges true. The named key-value store holding the last URL per domain. Default: domain-to-linkedin-url-history."),
     },
   },
-  async ({ company_domain, company_name, domains, batchSize, includeFirmographics, skipCache, max_charge_usd }) => {
+  async ({ company_domain, company_name, domains, batchSize, includeFirmographics, skipCache, includeSocialUrls, minConfidenceScore, trackUrlChanges, changeHistoryStoreName, max_charge_usd }) => {
     if (
       (company_domain === undefined || company_domain === "") &&
       (company_name === undefined || company_name === "") &&
@@ -275,6 +289,10 @@ server.registerTool(
         batchSize,
         includeFirmographics: flagToString(includeFirmographics),
         skipCache: flagToString(skipCache),
+        includeSocialUrls: flagToString(includeSocialUrls),
+        minConfidenceScore,
+        trackUrlChanges: flagToString(trackUrlChanges),
+        changeHistoryStoreName,
       }),
     );
   },

@@ -68,12 +68,16 @@ Get your token at https://console.apify.com/account/integrations, paste it in, a
 - `batchSize` (optional, integer): how many domains from the list are resolved at once. 1 to 10. Default 2.
 - `includeFirmographics` (optional, boolean): also read `employee_count_approx`, `industry`, `hq_location`, `follower_count`, and `company_description` from search result snippets. No request is sent to LinkedIn. Default false. Those fields are null when it is off or when no snippet states them. The string forms `"true"` and `"false"` are accepted too.
 - `skipCache` (optional, boolean): ignore the 7 day cache and resolve again. Default false. The string forms are accepted too.
+- `includeSocialUrls` (optional, boolean): one extra search per row for the Facebook, Instagram, X, and YouTube URLs. Default false, which leaves those four fields null.
+- `minConfidenceScore` (optional, string): the match score floor, 0 to 100. A page under it is not returned. Default `"70"`.
+- `trackUrlChanges` (optional, boolean): save each domain's URL in a named key-value store in your Apify account and compare the next run against it. Fills `previous_linkedin_company_url` and `url_changed`. Default false.
+- `changeHistoryStoreName` (optional, string): the store name used with `trackUrlChanges`. Default `domain-to-linkedin-url-history`.
 
 Provide at least one of `company_domain`, `company_name`, or `domains`. If a domain and a name are both given, the domain takes priority.
 
 ## Output
 
-The tool returns the actor's flat JSON row per company: `company_domain`, `company_name`, `linkedin_company_url`, `linkedin_slug`, `resolution_method`, `confidence` (high, medium, or low), `facebook_url`, `instagram_url`, `twitter_url`, `youtube_url`, the firmographic fields `employee_count_approx`, `industry`, `hq_location`, `follower_count`, and `company_description` (null unless `includeFirmographics` is true), `slug_mismatch`, `run_date`, `degraded`, and `degradation_reason`.
+The tool returns the actor's flat JSON row per company: `company_domain`, `company_name`, `linkedin_company_url`, `linkedin_slug`, `resolution_method`, `confidence` (high, medium, or low), `facebook_url`, `instagram_url`, `twitter_url`, `youtube_url`, the firmographic fields `employee_count_approx`, `industry`, `hq_location`, `follower_count`, and `company_description` (null unless `includeFirmographics` is true), `slug_mismatch`, `run_date`, `degraded`, `degradation_reason`, `confidence_score`, `verification`, `status`, and, with `trackUrlChanges` on, `previous_linkedin_company_url` and `url_changed`.
 
 ## Example output
 
