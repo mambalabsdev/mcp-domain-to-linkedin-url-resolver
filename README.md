@@ -6,6 +6,8 @@
 
 An MCP server that resolves a company domain or name to its LinkedIn company URL. It wraps the Mamba Labs Domain to LinkedIn URL Resolver actor on Apify and returns a Clay-ready flat JSON row to any MCP client.
 
+![Domain to LinkedIn URL Resolver output sample](docs/screenshots/domain-to-linkedin-url-resolver.png)
+
 ## What's Inside
 
 - [What it does](#what-it-does)
